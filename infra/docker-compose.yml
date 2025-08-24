@@ -1,0 +1,35 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: iastate_db
+    environment:
+      POSTGRES_USER: iastate
+      POSTGRES_PASSWORD: localpass
+      POSTGRES_DB: iastate_ai
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iastate -d iastate_ai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: iastate_redis
+    ports: ["6379:6379"]
+
+  minio:
+    image: minio/minio:latest
+    container_name: iastate_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio12345
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio:/data"]
+
+volumes:
+  pgdata:
+  minio:
+
